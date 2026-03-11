@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Recorder - Real Voice Button</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .mic-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 30px auto;
+            cursor: pointer;
+        }
+
+        .mic {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(145deg, #4a4e69, #2d3142);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 4px solid #9c89b8;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .mic:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            background: linear-gradient(145deg, #5a5e7a, #3d4155);
+        }
+
+        .mic.recording {
+            animation: pulse 1.5s infinite;
+            border-color: #ff6b6b;
+        }
+
+        .mic-icon {
+            width: 50px;
+            height: 70px;
+            background: white;
+            border-radius: 30px 30px 15px 15px;
+            position: relative;
+        }
+
+        .mic-icon::before {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 15px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .mic-icon::after {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: 5px;
+            width: 40px;
+            height: 5px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .wave {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: wave 2s infinite;
+        }
+
+        .wave:nth-child(2) {
+            width: 250px;
+            height: 250px;
+            animation-delay: 0.5s;
+        }
+
+        .wave:nth-child(3) {
+            width: 300px;
+            height: 300px;
+            animation-delay: 1s;
+        }
+
+        .status-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: 500;
+            min-height: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn.record {
+            background: #ff6b6b;
+            border-color: #ff5252;
+        }
+
+        .btn.stop {
+            background: #4ecdc4;
+            border-color: #45b7af;
+        }
+
+        .audio-player {
+            margin-top: 30px;
+            width: 100%;
+            display: none;
+        }
+
+        .audio-player audio {
+            width: 100%;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 30px rgba(255, 107, 107, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        @keyframes wave {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+        }
+
+        .permission-message {
+            text-align: center;
+            color: #ffd93d;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Voice Recorder</h1>
+        
+        <div class="mic-container" id="micContainer">
+            <div class="mic" id="mic">
+                <div class="mic-icon"></div>
+            </div>
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <div class="wave"></div>
+        </div>
+
+        <div class="status-text" id="status">Click to Start Recording</div>
+        
+        <div class="permission-message" id="permissionMsg">
+            Please allow microphone access to use voice recording
+        </div>
+
+        <div class="controls">
+            <button class="btn record" id="recordBtn" onclick="startRecording()">
+                <span>🎙️</span> Start Recording
+            </button>
+            <button class="btn stop" id="stopBtn" onclick="stopRecording()" disabled>
+                <span>⏹️</span> Stop
+            </button>
+            <button class="btn" id="playBtn" onclick="playRecording()" disabled>
+                <span>▶️</span> Play
+            </button>
+            <button class="btn" id="resetBtn" onclick="resetRecording()">
+                <span>🔄</span> Reset
+            </button>
+        </div>
+
+        <div class="audio-player" id="audioPlayer">
+            <audio controls id="audio" src=""></audio>
+        </div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioBlob;
+        let audioUrl;
+        let stream;
+        let isRecording = false;
+
+        const mic = document.getElementById('mic');
+        const status = document.getElementById('status');
+        const recordBtn = document.getElementById('recordBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const playBtn = document.getElementById('playBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const audio = document.getElementById('audio');
+        const permissionMsg = document.getElementById('permissionMsg');
+        const micContainer = document.getElementById('micContainer');
+
+        // Click on mic to start recording
+        micContainer.addEventListener('click', () => {
+            if (!isRecording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        async function startRecording() {
+            try {
+                // Request microphone permission
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Hide permission message if visible
+                permissionMsg.style.display = 'none';
+                
+                // Setup media recorder
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+                
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    audioUrl = URL.createObjectURL(audioBlob);
+                    audio.src = audioUrl;
+                    audioPlayer.style.display = 'block';
+                    playBtn.disabled = false;
+                    
+                    // Stop all tracks
+                    stream.getTracks().forEach(track => track.stop());
+                };
+                
+                // Start recording
+                mediaRecorder.start();
+                isRecording = true;
+                
+                // Update UI
+                mic.classList.add('recording');
+                status.textContent = '🔴 Recording... Click to stop';
+                recordBtn.disabled = true;
+                stopBtn.disabled = false;
+                playBtn.disabled = true;
+                
+            } catch (err) {
+                console.error('Microphone error:', err);
+                permissionMsg.style.display = 'block';
+                status.textContent = '❌ Microphone access denied';
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                
+                // Update UI
+                mic.classList.remove('recording');
+                status.textContent = '✅ Recording saved! Click mic to record again';
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        }
+
+        function playRecording() {
+            if (audioUrl) {
+                audio.play();
+                status.textContent = '▶️ Playing recording...';
+                
+                audio.onended = () => {
+                    status.textContent = '✅ Playback finished';
+                };
+            }
+        }
+
+        function resetRecording() {
+            // Reset everything
+            audioChunks = [];
+            audioBlob = null;
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl);
+                audioUrl = null;
+            }
+            
+            // Update UI
+            audio.src = '';
+            audioPlayer.style.display = 'none';
+            status.textContent = '🔄 Reset complete. Click mic to start';
+            mic.classList.remove('recording');
+            recordBtn.disabled = false;
+            stopBtn.disabled = true;
+            playBtn.disabled = true;
+            
+            // Stop any ongoing recording
+            if (isRecording) {
+                stopRecording();
+            }
+        }
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl);
+            }
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Space bar to start/stop recording
+            if (e.code === 'Space' && !e.repeat) {
+                e.preventDefault();
+                if (!isRecording) {
+                    startRecording();
+                } else {
+                    stopRecording();
+                }
+            }
+            // 'P' key to play
+            if (e.code === 'KeyP' && !playBtn.disabled) {
+                playRecording();
+            }
+            // 'R' key to reset
+            if (e.code === 'KeyR') {
+                resetRecording();
+            }
+        });
+    </script>
+</body>
+</html>
